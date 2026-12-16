@@ -11,9 +11,11 @@ import AuthModal from './components/AuthModal';
 import EventDetailModal from './components/EventDetailModal';
 import AttendanceModal from './components/AttendanceModal';
 import { mockEvents as defaultMockEvents } from './data/mockEvents';
-
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from './firebase';
 export default function App() {
   const [activeView, setActiveView] = useState('explore'); // 'explore' | 'my-passes' | 'certificates' | 'gallery' | 'admin'
+  const [currentUser, setCurrentUser]=useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
@@ -49,6 +51,13 @@ export default function App() {
     loadEvents();
     loadRegistrations();
   }, []);
+  useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, (user) => {
+    setCurrentUser(user);
+  });
+
+  return () => unsubscribe();
+}, []);
 
   // CRUD for Events
   const handleAddEvent = (newEvent) => {
@@ -132,6 +141,7 @@ export default function App() {
       
       {/* Navigation Header */}
       <Navbar
+      currentUser={currentUser}
         activeView={activeView}
         onChangeView={setActiveView}
         onOpenAuth={handleOpenAuth}

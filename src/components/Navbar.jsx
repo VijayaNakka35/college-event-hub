@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, Search, User, Menu, X, Sparkles, QrCode, Shield, Ticket, Award, Image as ImageIcon } from 'lucide-react';
-
+import {signOut}from 'firebase/auth';
+import{auth} from '../firebase';
 export default function Navbar({
   activeView,
   onChangeView,
@@ -8,7 +9,8 @@ export default function Navbar({
   onOpenAttendance,
   onSearchChange,
   searchQuery,
-  registrationCount = 0
+  registrationCount = 0,
+  currentUser
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -137,21 +139,40 @@ export default function Navbar({
               <QrCode className="w-4 h-4 text-indigo-400" />
               <span>Scan QR</span>
             </button>
+              {currentUser ? (
+  <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 text-white">
+      <User className="w-4 h-4 text-indigo-400" />
+      <span className="text-xs font-medium">
+        {currentUser.displayName || currentUser.email?.split('@')[0]}
+      </span>
+    </div>
 
-            <button
-              onClick={() => onOpenAuth('login')}
-              className="px-3.5 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors flex items-center gap-1.5"
-            >
-              <User className="w-4 h-4 text-slate-400" />
-              Log In
-            </button>
+    <button
+      onClick={() => signOut(auth)}
+      className="px-3.5 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors"
+    >
+      Logout
+    </button>
+  </div>
+) : (
+  <>
+    <button
+      onClick={() => onOpenAuth('login')}
+      className="px-3.5 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors flex items-center gap-1.5"
+    >
+      <User className="w-4 h-4 text-slate-400" />
+      Log In
+    </button>
 
-            <button
-              onClick={() => onOpenAuth('signup')}
-              className="px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/35 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
-            >
-              Sign Up
-            </button>
+    <button
+      onClick={() => onOpenAuth('signup')}
+      className="px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl"
+    >
+      Sign Up
+    </button>
+  </>
+)}
           </div>
 
           {/* Mobile Menu Button */}
